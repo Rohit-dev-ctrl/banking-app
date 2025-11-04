@@ -1,0 +1,53 @@
+package com.example.banking_app.controller;
+
+import com.example.banking_app.Dto.AccountDto;
+import com.example.banking_app.Dto.WithdrawRequest;
+import com.example.banking_app.service.AccountService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/accounts")
+public class AccountController {
+
+   private AccountService accountService;
+
+    public AccountController(AccountService accountService) {
+        this.accountService = accountService;
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity<AccountDto> addAccount(@RequestBody AccountDto accountDto){
+        return new ResponseEntity<>(accountService.createAccount(accountDto), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<AccountDto> getAccount(@PathVariable("id") Long id){
+        return new ResponseEntity<>(accountService.getAccountById(id),HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}/deposit")
+    public ResponseEntity<AccountDto> deposite(@PathVariable Long id,@RequestParam("amount") double amount){
+        return new ResponseEntity<>(accountService.deposite(id,amount),HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}/withdraw")
+    public ResponseEntity<AccountDto> withdraw(@PathVariable Long id, @RequestBody WithdrawRequest request){
+        return new ResponseEntity<>(accountService.withdraw(id,request.getAmount()),HttpStatus.OK);
+    }
+
+    @GetMapping("/allaccounts")
+    public ResponseEntity<List<AccountDto>> getAllAccounts(){
+        return new ResponseEntity<>(accountService.getAllAccount(),HttpStatus.OK);
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<String> delete(@PathVariable Long id){
+        accountService.deleteById(id);
+        return ResponseEntity.ok("Deleted successfully");
+    }
+
+}
